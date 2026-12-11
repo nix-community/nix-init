@@ -29,7 +29,7 @@ use indoc::formatdoc;
 use serde::Deserialize;
 use tempfile::tempdir;
 use tokio::process::Command;
-use tracing::{debug, error, info, warn};
+use tracing::{debug, error, info, level_filters::LevelFilter, warn};
 use tracing_subscriber::EnvFilter;
 use which::which;
 use zip::ZipArchive;
@@ -85,7 +85,13 @@ struct SourceInfo {
 async fn run() -> Result<()> {
     tracing_subscriber::fmt()
         .with_ansi(stderr().is_terminal())
-        .with_env_filter(EnvFilter::from_env("NIX_INIT_LOG"))
+        .with_env_filter(
+            EnvFilter::builder()
+                .with_default_directive(LevelFilter::WARN.into())
+                .with_env_var("NIX_INIT_LOG")
+                .from_env()
+                .unwrap(),
+        )
         .with_file(true)
         .with_line_number(true)
         .with_writer(stderr)
