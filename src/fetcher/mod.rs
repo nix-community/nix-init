@@ -81,18 +81,15 @@ pub struct PackageInfo {
 }
 
 pub async fn json<T: for<'a> Deserialize<'a>>(cl: &Client, url: impl IntoUrl) -> Option<T> {
-    let url: url::Url = url.into_url().unwrap();
-    let response = cl
-        .get(url.clone())
+    cl.get(url)
         .send()
         .await
-        .ok_inspect(|e| error!("{e}"))?;
-    let status = response.status();
-    if !status.is_success() {
-        warn!("Got {status} while fetching {url}");
-        return None;
-    }
-    response.json().await.ok_inspect(|e| warn!("{e}"))
+        .ok_inspect(|e| error!("{e}"))?
+        .error_for_status()
+        .ok_inspect(|e| warn!("{e}"))?
+        .json()
+        .await
+        .ok_inspect(|e| warn!("{e}"))
 }
 
 pub async fn success(cl: &Client, url: impl IntoUrl) -> bool {
