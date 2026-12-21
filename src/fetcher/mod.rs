@@ -85,6 +85,8 @@ pub async fn json<T: for<'a> Deserialize<'a>>(cl: &Client, url: impl IntoUrl) ->
         .send()
         .await
         .ok_inspect(|e| error!("{e}"))?
+        .error_for_status()
+        .ok_inspect(|e| warn!("{e}"))?
         .json()
         .await
         .ok_inspect(|e| warn!("{e}"))
